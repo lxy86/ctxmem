@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>ctxmem 实测报告 v3</title>
+<style>body{background:#fff;color:#000;font-family:sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.6}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #999;padding:4px 10px;text-align:right}
+th{background:#eee}td:nth-child(2){text-align:left}</style></head><body>
+<h1>ctxmem 实测报告（v3，2026-12-27 夜）</h1>
+<p><b>达标判定：可推广（门槛两项全过）。</b>GPU 7B 实测已到手（Colab T4 16GB，见下）；真实长文档 16k 召回 8/8 ≥ 6/8，未塌陷。是否建仓/发布由 William 决定，本报告不代发。</p>
+<p>固定大小长上下文记忆：在线 LoRA 状态（TTT，INT8）+ 显著性 token 逐字保留
+（固定预算 2048）+ 显式溢出信号。所有数字来自 <code>results/</code> 原始 JSON，
+复现：<code>python bench/run_bench.py --retain-base</code>（合成填充）/
+<code>--corpus-file</code>（真实文档，语料由 <code>bench/make_real_corpus.py</code> 生成）。</p>
+
+<h2>GPU 实测（7B 4-bit，Colab T4）</h2>
+<p>模型 unsloth/Qwen2.5-7B-Instruct-bnb-4bit（4-bit 预量化，float16 计算），GPU Tesla T4（14.56 GiB），保留预算 2048，8 needle，原始 JSON results/bench-7b-gpu.json，日志 results/colab-t4-7b-night2.log。T4 16GB 的消费级对应：显存量级相当于 RTX 4060 Ti 16GB / 4070 12GB 一档
+（T4 算力更旧、fp16 计算，速度数字偏保守，不代表消费级新卡）。L4 24GB 当夜分配
+HTTP 503（容量），未测到，不外推。</p>
+<table><tr><th>上下文</th><th>状态 MiB</th><th>保留 tok</th><th>ctxmem</th><th>完整KV</th>
+<th>仅保留</th><th>仅LoRA</th><th>显存峰值 GiB</th><th>摄入 tok/s</th><th>查询 s</th>
+<th>完整KV prefill s</th><th>溢出</th><th>淘汰比</th></tr><tr><td>4096</td><td>2.415</td><td>1010</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>10.13</td><td>46</td><td>6.252</td><td>25.91</td><td>False</td><td>0.0</td></tr><tr><td>8192</td><td>2.415</td><td>1007</td><td>7/8</td><td>8/8</td><td>7/8</td><td>0/8</td><td>10.73</td><td>46</td><td>6.291</td><td>60.4</td><td>False</td><td>0.0</td></tr><tr><td>16384</td><td>2.415</td><td>1196</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>11.37</td><td>46</td><td>7.254</td><td>145.49</td><td>False</td><td>0.0</td></tr><tr><td>32768</td><td>2.415</td><td>1176</td><td>7/8</td><td>8/8</td><td>7/8</td><td>0/8</td><td>11.66</td><td>49</td><td>6.736</td><td>396.03</td><td>False</td><td>0.0</td></tr></table>
+<p>读法：7B 状态恒定约 2.42 MiB（随模型缩放、与上下文长度无关）；显存峰值含
+4-bit 权重与完整 KV 基线缓存。摄入约 46 tok/s、查询约 6-7 s（每次查询重 prefill
+保留前缀）——这是当前实现的速度代价，不是免费午餐。32k 档完整 KV 超过
+Qwen2.5-7B 的 32768 位置上限，该档完整 KV 数字仅供参考。</p>
+
+<h2>真实长文档基准（CPython 标准库源码拼接）</h2>
+<p>语料：CPython 3.12.3 stdlib source concatenation (glob/csv/calendar/fractions/pathlib/...; bench/make_real_corpus.py), PSF License 2.0；419167 bytes / 98405 tokens，sha256 949a20c6ad408295…。模型 Qwen2.5-0.5B-Instruct bf16 CPU，保留预算 2048，8 needle，原始 JSON results/bench-realdoc-0.5B-cpu.json。填充不再是 8 句重复合成文本，而是真实代码（代码+docstring），
+needle 句子均匀插入。同口径预算 2048。</p>
+<table><tr><th>上下文</th><th>状态 MiB</th><th>保留 tok</th><th>ctxmem</th><th>完整KV</th>
+<th>仅保留</th><th>仅LoRA</th><th>摄入 tok/s</th><th>查询 s</th>
+<th>完整KV prefill s</th><th>溢出</th><th>淘汰比</th></tr><tr><td>4096</td><td>0.525</td><td>2039</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>37</td><td>13.645</td><td>42.06</td><td>False</td><td>0.348</td></tr><tr><td>8192</td><td>0.525</td><td>2028</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>36</td><td>13.851</td><td>104.37</td><td>True</td><td>0.663</td></tr><tr><td>16384</td><td>0.525</td><td>2042</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>31</td><td>13.002</td><td>336.99</td><td>True</td><td>0.835</td></tr><tr><td>32768</td><td>0.525</td><td>2038</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>29</td><td>14.322</td><td>1459.81</td><td>True</td><td>0.916</td></tr></table>
+<p>读法（诚实版）：召回没塌，但<b>近重复去重收益在真实文档上确实消失</b>——
+保留量顶满 2048 预算（合成填充 16k 只用 966），16k 淘汰比 0.835、溢出信号
+正确触发。needle 是插入代码中的英文事实句，显著性+含数字加权使它被优先保留；
+这验证的是「显著事实优先」而非「真实文档里什么都记得住」。溢出时调用方应回退
+完整上下文检索。保留前缀对无关文本的 PPL 污染在真实语料下更重（见 JSON）。</p>
+
+<h2>CPU 实测 v2（Qwen2.5-0.5B-Instruct bf16，合成填充，8 needle，预算 2048）</h2>
+<table><tr><th>上下文</th><th>状态 MiB</th><th>保留 tok</th><th>ctxmem</th><th>完整KV</th>
+<th>仅保留</th><th>仅LoRA</th><th>PPL ctxmem</th><th>PPL 仅LoRA</th><th>PPL 零上下文</th>
+<th>摄入 tok/s</th><th>查询 s</th><th>淘汰比</th></tr><tr><td>4096</td><td>0.525</td><td>800</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>12.34</td><td>6.494</td><td>6.525</td><td>34</td><td>6.556</td><td>0.0</td></tr><tr><td>8192</td><td>0.525</td><td>933</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0/8</td><td>14.63</td><td>6.53</td><td>6.525</td><td>31</td><td>7.063</td><td>0.0</td></tr><tr><td>16384</td><td>0.525</td><td>966</td><td>7/8</td><td>8/8</td><td>7/8</td><td>0/8</td><td>13.105</td><td>6.503</td><td>6.525</td><td>34</td><td>6.616</td><td>0.0</td></tr><tr><td>32768</td><td>0.525</td><td>985</td><td>7/8</td><td>8/8</td><td>7/8</td><td>0/8</td><td>12.786</td><td>6.533</td><td>6.525</td><td>36</td><td>6.65</td><td>0.0</td></tr></table>
+<p>状态恒定 550,041 bytes。16k 召回 7/8。PPL 污染未修好，已量化：保留前缀
+拼贴对无关文本 PPL 有害（12.3-14.6 vs 零上下文 6.525）；仅 LoRA 的 PPL
+6.49-6.53。查事实用保留前缀，通用续写关掉它（<code>use_retained=False</code>）。</p>
+
+<h2>v2 保留策略改进（背景）</h2>
+<ul>
+<li><b>诊断</b>：v1 span 中位 43 token，重复填充吃光预算，16k 只保留住 5/8 needle。</li>
+<li><b>NMS 选点 + 近重复去重</b>（token 4-gram shingle 包含度 &gt;0.5 跳过）：
+合成填充保留量 2020→约 570-970 token；真实文档上此收益消失（见上）。</li>
+<li><b>密度评分 + 数字 span 加权</b>（含数字 span 分数×2）、span 半径 16、
+span 间分隔符。</li>
+<li><b>基座模型打分</b>：显著性用冻结基座算，不用演化中的 LoRA（TTT 打分污染
+保留选择）。代价：摄入多一次前向。</li>
+</ul>
+
+<h2>v1 对照（同口径）</h2>
+<table><tr><th>上下文</th><th>保留 tok</th><th>ctxmem 召回</th><th>淘汰比</th></tr><tr><td>4096</td><td>2038</td><td>8/8</td><td>0.069</td></tr><tr><td>8192</td><td>2026</td><td>4/8</td><td>0.53</td></tr><tr><td>16384</td><td>2014</td><td>4/8</td><td>0.75</td></tr></table>
+
+<h2>保留策略消融（基座惊奇度缓存，retained-only）</h2>
+<table><tr><th>上下文</th><th>变体</th><th>needle 保留</th><th>保留 tok</th><th>召回</th></tr><tr><td>8192</td><td>v1</td><td>7/8</td><td>2031</td><td>7/8</td></tr><tr><td>8192</td><td>+nms</td><td>4/8</td><td>2010</td><td>-</td></tr><tr><td>8192</td><td>+neardup</td><td>4/8</td><td>474</td><td>-</td></tr><tr><td>8192</td><td>+density</td><td>4/8</td><td>474</td><td>-</td></tr><tr><td>8192</td><td>v2_all</td><td>4/8</td><td>496</td><td>4/8</td></tr><tr><td>8192</td><td>v2_budget1024</td><td>4/8</td><td>496</td><td>-</td></tr><tr><td>8192</td><td>v2_budget4096</td><td>4/8</td><td>496</td><td>-</td></tr><tr><td>16384</td><td>v1</td><td>5/8</td><td>2020</td><td>5/8</td></tr><tr><td>16384</td><td>+nms</td><td>6/8</td><td>2044</td><td>-</td></tr><tr><td>16384</td><td>+neardup</td><td>6/8</td><td>541</td><td>-</td></tr><tr><td>16384</td><td>+density</td><td>6/8</td><td>541</td><td>-</td></tr><tr><td>16384</td><td>v2_all</td><td>6/8</td><td>567</td><td>6/8</td></tr><tr><td>16384</td><td>v2_budget1024</td><td>6/8</td><td>567</td><td>-</td></tr><tr><td>16384</td><td>v2_budget4096</td><td>6/8</td><td>567</td><td>-</td></tr></table>
+
+<h2>溢出扫描（needle 数 × 预算，8k 上下文，合成填充）</h2>
+<table><tr><th>needle</th><th>预算</th><th>召回</th><th>溢出</th><th>淘汰比</th><th>状态 bytes</th></tr><tr><td>4</td><td>1024</td><td>3/4</td><td>False</td><td>0.0</td><td>545945</td></tr><tr><td>12</td><td>1024</td><td>7/12</td><td>False</td><td>0.0</td><td>545945</td></tr><tr><td>24</td><td>1024</td><td>14/24</td><td>False</td><td>0.119</td><td>545945</td></tr><tr><td>24</td><td>256</td><td>5/24</td><td>True</td><td>0.891</td><td>542873</td></tr></table>
+
+<h2>Colab 分配尝试记录（容量证据）</h2>
+<p>账号 Google AI Pro（权益无问题）；L4/G4/A100 多次 HTTP 503 为容量问题。
+2026-12-26 T4 会话多次在下载/加载阶段消失；2026-12-27 夜共 4 次分配尝试
+（L4 503 一次，T4 三次）：32k 档先后被本地超时/断连、full-KV 基线 OOM
+打断，修复 KV crop 与 prefill 分块后跑完。无孤儿会话（colab sessions 核对），
+当夜耗 3.12 compute units（181.30→178.18）。</p>
+<table><tr><th>日期</th><th>GPU</th><th>结果</th><th>日志</th></tr><tr><td>2026-12-26</td><td>L4</td><td>HTTP 503 allocation</td><td>colab-l4-7b.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, bench failed: bitsandbytes missing</td><td>colab-t4-7b.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, session lost during model download</td><td>colab-t4-7b-retry.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, session lost (prequantized 7B)</td><td>colab-t4-7b-prequant.log</td></tr><tr><td>2026-12-26</td><td>L4</td><td>HTTP 503 allocation</td><td>colab-l4-7b-retry.log</td></tr><tr><td>2026-12-26</td><td>G4</td><td>HTTP 503 allocation</td><td>colab-g4-7b.log</td></tr><tr><td>2026-12-26</td><td>A100</td><td>HTTP 503 allocation</td><td>colab-a100-7b.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, session lost (3B fp16)</td><td>colab-t4-3b.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, session lost (3B, no pip)</td><td>colab-t4-3b-retry.log</td></tr><tr><td>2026-12-26</td><td>T4</td><td>allocated, session lost ~90s despite heartbeat</td><td>colab-t4-7b-hb.log</td></tr><tr><td>2026-12-26</td><td>L4</td><td>HTTP 503 allocation (final retry)</td><td>colab-l4-7b-final.log</td></tr><tr><td>2026-12-27</td><td>L4</td><td>HTTP 503 allocation (04:29-04:33 CST)</td><td>colab-l4-7b-night1.log</td></tr><tr><td>2026-12-27</td><td>T4</td><td>allocated; 7B 4-bit bench completed 4096/16384/8192 (8/8, 8/8, 7/8); 32768 interrupted by local CLI timeout and a runtime-restart disconnect, detached rerun lost when session was reclaimed</td><td>colab-t4-7b-night2.log + colab-t4-7b-night2-32k.log</td></tr><tr><td>2026-12-27</td><td>T4</td><td>allocated; 32768 ctxmem ingest+queries done, full-KV baseline OOM in SDPA prefill (deepcopy/crop + 1024-token chunk), bench exit 1</td><td>colab-t4-7b-night3-32k.log</td></tr><tr><td>2026-12-27</td><td>T4</td><td>allocated; 32768 completed 7/8 after fixes (KV crop instead of deepcopy, 256-token full-KV prefill chunks, expandable_segments)</td><td>colab-t4-7b-night4-32k.log</td></tr></table>
+
+<h2>与 hybrid-cls-v2 对比</h2>
+<table><tr><th></th><th>hybrid-cls-v2（README 自报）</th><th>ctxmem（实测）</th></tr>
+<tr><td>状态</td><td>27.19 MiB（35B）</td><td>0.525 MiB（0.5B）/ 2.42 MiB（7B），随模型缩放</td></tr>
+<tr><td>硬件</td><td>48GB L40S，prefill 峰值 34.5GB</td><td>T4 16GB 实测峰值约 10-12 GiB；CPU 可跑 0.5B</td></tr>
+<tr><td>召回口径</td><td>100% 对齐（64k，代码题原始 75% 靠回退）</td>
+<td>多 needle 逐字召回+消融+溢出，原始 JSON 公开</td></tr>
+<tr><td>许可证</td><td>自创 MITNC-1.0</td><td>MIT</td></tr></table>
+
+<h2>已知限制</h2>
+<ul><li>逐字召回全靠保留 token；LoRA 单独 0/8（各档一致）。</li>
+<li>真实文档上保留预算顶满、溢出触发——密集事实场景须回退完整检索，
+溢出信号就是为此存在。</li>
+<li>保留前缀伤害无关文本 PPL，须按模式开关。</li>
+<li>摄入含反向传播+基座打分前向：CPU 0.5B 约 31-37 tok/s，T4 7B 4-bit 约 46 tok/s；
+查询每次重 prefill 保留前缀，T4 约 6-7 s。</li>
+<li>L4/消费级新卡未实测（T4 为旧卡 fp16，速度偏保守）；14B-32B 未实测。</li></ul>
+</body></html>
