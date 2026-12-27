@@ -1,0 +1,136 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "bfloat16",
+ "device": "cpu",
+ "hardware": "x86_64",
+ "torch_threads": 4,
+ "config": {
+  "retained_budget": 2048,
+  "lora_rank": 8,
+  "span_radius": 16,
+  "retain_base_model": true,
+  "ttt_lr": 0.001,
+  "salience_quantile": 0.95,
+  "retention": "v2-nms-neardup-density-rareboost-separator"
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": null,
+   "context_tokens": 8192,
+   "state_bytes": 550041,
+   "state_mib": 0.5246,
+   "retained_tokens": 933,
+   "ingest_s": 263.72,
+   "ingest_tok_s": 31,
+   "query_s_mean": 7.063,
+   "recall": {
+    "ctxmem": "8/8",
+    "retained_only": "8/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. The workshop",
+    "Bexley": "216739. The workshop",
+    "Corvin": "126225. The archive",
+    "Dunmore": "877572. The annual",
+    "Ellery": "388389. The annual",
+    "Falkner": "356787. The annual",
+    "Grimsby": "334053. The archive",
+    "Halloway": "246316. The committee"
+   },
+   "perplexity": {
+    "ctxmem": 14.63,
+    "retained_only": 14.619,
+    "lora_only": 6.53,
+    "zero_context": 6.525
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 906,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 17.38,
+   "incremental_recall": true,
+   "full_reingest_s": 263.72
+  },
+  {
+   "cuda_peak_gib": null,
+   "context_tokens": 16384,
+   "state_bytes": 550041,
+   "state_mib": 0.5246,
+   "retained_tokens": 966,
+   "ingest_s": 486.88,
+   "ingest_tok_s": 34,
+   "query_s_mean": 6.616,
+   "recall": {
+    "ctxmem": "7/8",
+    "retained_only": "7/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. The annual",
+    "Bexley": "216739. The annual",
+    "Corvin": "126225. The committee",
+    "Dunmore": "877572. The committee",
+    "Ellery": "246316. The committee",
+    "Falkner": "356787. The committee",
+    "Grimsby": "334053. The committee",
+    "Halloway": "246316. The annual"
+   },
+   "perplexity": {
+    "ctxmem": 13.105,
+    "retained_only": 13.105,
+    "lora_only": 6.503,
+    "zero_context": 6.525
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 938,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 14.92,
+   "incremental_recall": true,
+   "full_reingest_s": 486.88
+  }
+ ]
+}

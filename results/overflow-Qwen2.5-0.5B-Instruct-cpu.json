@@ -1,0 +1,46 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "device": "cpu",
+ "runs": [
+  {
+   "needles": 4,
+   "budget": 1024,
+   "context_tokens": 8192,
+   "state_bytes": 545945,
+   "ingest_s": 231.8,
+   "recall": "3/4",
+   "overflowed": false,
+   "evict_ratio": 0.0
+  },
+  {
+   "needles": 12,
+   "budget": 1024,
+   "context_tokens": 8192,
+   "state_bytes": 545945,
+   "ingest_s": 384.4,
+   "recall": "7/12",
+   "overflowed": false,
+   "evict_ratio": 0.0
+  },
+  {
+   "needles": 24,
+   "budget": 1024,
+   "context_tokens": 8192,
+   "state_bytes": 545945,
+   "ingest_s": 218.1,
+   "recall": "14/24",
+   "overflowed": false,
+   "evict_ratio": 0.119
+  },
+  {
+   "needles": 24,
+   "budget": 256,
+   "context_tokens": 8192,
+   "state_bytes": 542873,
+   "ingest_s": 226.2,
+   "recall": "5/24",
+   "overflowed": true,
+   "evict_ratio": 0.891
+  }
+ ]
+}

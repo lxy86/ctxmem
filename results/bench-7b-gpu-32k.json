@@ -1,0 +1,98 @@
+{
+ "model": "unsloth/Qwen2.5-7B-Instruct-bnb-4bit",
+ "dtype": "float16",
+ "load_4bit": true,
+ "device": "cuda",
+ "hardware": "x86_64",
+ "torch_threads": 1,
+ "config": {
+  "retained_budget": 2048,
+  "lora_rank": 8,
+  "span_radius": 16,
+  "retain_base_model": true,
+  "ttt_lr": 0.001,
+  "salience_quantile": 0.95,
+  "retention": "v2-nms-neardup-density-rareboost-separator"
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": 11.66,
+   "context_tokens": 32768,
+   "state_bytes": 2532697,
+   "state_mib": 2.4154,
+   "retained_tokens": 1176,
+   "ingest_s": 670.47,
+   "ingest_tok_s": 49,
+   "query_s_mean": 6.736,
+   "full_kv_prefill_s": 396.03,
+   "recall": {
+    "ctxmem": "7/8",
+    "retained_only": "7/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. This information",
+    "Bexley": "216739. (Refer",
+    "Corvin": "126225. (Reference",
+    "Dunmore": "not provided in the given information. To answer this",
+    "Ellery": "388389. (Reference",
+    "Falkner": "356787. This information",
+    "Grimsby": "334053. Step-by",
+    "Halloway": "246316.Human"
+   },
+   "perplexity": {
+    "ctxmem": 7.287,
+    "retained_only": 7.229,
+    "lora_only": 5.575,
+    "zero_context": 5.583
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 1142,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 10.62,
+   "incremental_recall": true,
+   "full_reingest_s": 670.47
+  }
+ ],
+ "gpu": "Tesla T4",
+ "gpu_total_gib": 14.56
+}

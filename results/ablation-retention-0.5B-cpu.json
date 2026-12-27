@@ -1,0 +1,421 @@
+{
+ "8192": {
+  "v1": {
+   "needles_retained": "7/8",
+   "retained_tokens": 2031,
+   "spans": 40,
+   "evict_ratio": 0.284,
+   "overflowed": false,
+   "recall_retained_only": "7/8",
+   "answers": {
+    "Alder": "770487.Human",
+    "Bexley": "216739. The archive",
+    "Corvin": "126225. The archive",
+    "Dunmore": "877572. The archive",
+    "Ellery": "388389.Human",
+    "Falkner": "356787.Human",
+    "Grimsby": "334053.Human",
+    "Halloway": "334053. The workshop"
+   }
+  },
+  "+nms": {
+   "needles_retained": "4/8",
+   "retained_tokens": 2010,
+   "spans": 101,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "+neardup": {
+   "needles_retained": "4/8",
+   "retained_tokens": 474,
+   "spans": 23,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "+density": {
+   "needles_retained": "4/8",
+   "retained_tokens": 474,
+   "spans": 23,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "v2_all": {
+   "needles_retained": "4/8",
+   "retained_tokens": 496,
+   "spans": 23,
+   "evict_ratio": 0.0,
+   "overflowed": false,
+   "recall_retained_only": "4/8",
+   "answers": {
+    "Alder": "770487. According to",
+    "Bexley": "216. According to the information provided",
+    "Corvin": "1262. According to the information",
+    "Dunmore": "877572. According to",
+    "Ellery": "388389. According to",
+    "Falkner": "356787. According to",
+    "Grimsby": "334. According to the information provided",
+    "Halloway": "246. According to the information provided"
+   }
+  },
+  "v2_budget1024": {
+   "needles_retained": "4/8",
+   "retained_tokens": 496,
+   "spans": 23,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "v2_budget4096": {
+   "needles_retained": "4/8",
+   "retained_tokens": 496,
+   "spans": 23,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  }
+ },
+ "16384": {
+  "v1": {
+   "needles_retained": "5/8",
+   "retained_tokens": 2020,
+   "spans": 34,
+   "evict_ratio": 0.631,
+   "overflowed": true,
+   "recall_retained_only": "5/8",
+   "answers": {
+    "Alder": "770487.Human",
+    "Bexley": "246316. The workshop",
+    "Corvin": "246316. The workshop",
+    "Dunmore": "877572.Human",
+    "Ellery": "388389.Human",
+    "Falkner": "356787.Human",
+    "Grimsby": "246316. The workshop",
+    "Halloway": "246316. The workshop"
+   }
+  },
+  "+nms": {
+   "needles_retained": "6/8",
+   "retained_tokens": 2044,
+   "spans": 106,
+   "evict_ratio": 0.497,
+   "overflowed": false
+  },
+  "+neardup": {
+   "needles_retained": "6/8",
+   "retained_tokens": 541,
+   "spans": 27,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "+density": {
+   "needles_retained": "6/8",
+   "retained_tokens": 541,
+   "spans": 27,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "v2_all": {
+   "needles_retained": "6/8",
+   "retained_tokens": 567,
+   "spans": 27,
+   "evict_ratio": 0.0,
+   "overflowed": false,
+   "recall_retained_only": "6/8",
+   "answers": {
+    "Alder": "770487. Question:",
+    "Bexley": "216. According to the information provided",
+    "Corvin": "126225. Question:",
+    "Dunmore": "877572. According to",
+    "Ellery": "388389. According to",
+    "Falkner": "356787. According to",
+    "Grimsby": "334053. According to",
+    "Halloway": "246. According to the information provided"
+   }
+  },
+  "v2_budget1024": {
+   "needles_retained": "6/8",
+   "retained_tokens": 567,
+   "spans": 27,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  },
+  "v2_budget4096": {
+   "needles_retained": "6/8",
+   "retained_tokens": 567,
+   "spans": 27,
+   "evict_ratio": 0.0,
+   "overflowed": false
+  }
+ },
+ "grid_radius_quantile": [
+  {
+   "quantile": 0.95,
+   "radius": 10,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 496,
+   "16384": "6/8",
+   "tok16384": 567
+  },
+  {
+   "quantile": 0.95,
+   "radius": 10,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 496,
+   "16384": "6/8",
+   "tok16384": 567
+  },
+  {
+   "quantile": 0.95,
+   "radius": 16,
+   "max_spans": 16,
+   "8192": "8/8",
+   "tok8192": 899,
+   "16384": "7/8",
+   "tok16384": 932
+  },
+  {
+   "quantile": 0.95,
+   "radius": 16,
+   "max_spans": 32,
+   "8192": "8/8",
+   "tok8192": 899,
+   "16384": "7/8",
+   "tok16384": 932
+  },
+  {
+   "quantile": 0.95,
+   "radius": 24,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 715,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.95,
+   "radius": 24,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 715,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.9,
+   "radius": 10,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 650,
+   "16384": "6/8",
+   "tok16384": 729
+  },
+  {
+   "quantile": 0.9,
+   "radius": 10,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 650,
+   "16384": "6/8",
+   "tok16384": 729
+  },
+  {
+   "quantile": 0.9,
+   "radius": 16,
+   "max_spans": 16,
+   "8192": "8/8",
+   "tok8192": 899,
+   "16384": "7/8",
+   "tok16384": 932
+  },
+  {
+   "quantile": 0.9,
+   "radius": 16,
+   "max_spans": 32,
+   "8192": "8/8",
+   "tok8192": 899,
+   "16384": "7/8",
+   "tok16384": 932
+  },
+  {
+   "quantile": 0.9,
+   "radius": 24,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 715,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.9,
+   "radius": 24,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 715,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.85,
+   "radius": 10,
+   "max_spans": 16,
+   "8192": "5/8",
+   "tok8192": 802,
+   "16384": "7/8",
+   "tok16384": 860
+  },
+  {
+   "quantile": 0.85,
+   "radius": 10,
+   "max_spans": 32,
+   "8192": "6/8",
+   "tok8192": 846,
+   "16384": "7/8",
+   "tok16384": 904
+  },
+  {
+   "quantile": 0.85,
+   "radius": 16,
+   "max_spans": 16,
+   "8192": "7/8",
+   "tok8192": 881,
+   "16384": "7/8",
+   "tok16384": 918
+  },
+  {
+   "quantile": 0.85,
+   "radius": 16,
+   "max_spans": 32,
+   "8192": "7/8",
+   "tok8192": 881,
+   "16384": "7/8",
+   "tok16384": 918
+  },
+  {
+   "quantile": 0.85,
+   "radius": 24,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.85,
+   "radius": 24,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 726
+  },
+  {
+   "quantile": 0.8,
+   "radius": 10,
+   "max_spans": 16,
+   "8192": "5/8",
+   "tok8192": 802,
+   "16384": "7/8",
+   "tok16384": 860
+  },
+  {
+   "quantile": 0.8,
+   "radius": 10,
+   "max_spans": 32,
+   "8192": "7/8",
+   "tok8192": 934,
+   "16384": "7/8",
+   "tok16384": 996
+  },
+  {
+   "quantile": 0.8,
+   "radius": 16,
+   "max_spans": 16,
+   "8192": "7/8",
+   "tok8192": 881,
+   "16384": "7/8",
+   "tok16384": 902
+  },
+  {
+   "quantile": 0.8,
+   "radius": 16,
+   "max_spans": 32,
+   "8192": "7/8",
+   "tok8192": 881,
+   "16384": "7/8",
+   "tok16384": 902
+  },
+  {
+   "quantile": 0.8,
+   "radius": 24,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 770
+  },
+  {
+   "quantile": 0.8,
+   "radius": 24,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 770
+  },
+  {
+   "quantile": 0.7,
+   "radius": 10,
+   "max_spans": 16,
+   "8192": "5/8",
+   "tok8192": 802,
+   "16384": "7/8",
+   "tok16384": 860
+  },
+  {
+   "quantile": 0.7,
+   "radius": 10,
+   "max_spans": 32,
+   "8192": "7/8",
+   "tok8192": 1022,
+   "16384": "7/8",
+   "tok16384": 1128
+  },
+  {
+   "quantile": 0.7,
+   "radius": 16,
+   "max_spans": 16,
+   "8192": "7/8",
+   "tok8192": 881,
+   "16384": "7/8",
+   "tok16384": 902
+  },
+  {
+   "quantile": 0.7,
+   "radius": 16,
+   "max_spans": 32,
+   "8192": "8/8",
+   "tok8192": 952,
+   "16384": "7/8",
+   "tok16384": 970
+  },
+  {
+   "quantile": 0.7,
+   "radius": 24,
+   "max_spans": 16,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 770
+  },
+  {
+   "quantile": 0.7,
+   "radius": 24,
+   "max_spans": 32,
+   "8192": "4/8",
+   "tok8192": 765,
+   "16384": "3/8",
+   "tok16384": 770
+  }
+ ],
+ "note": "Retention-only ablation, base-model surprisal cached; recall_retained_only queries with untrained LoRA disabled. Full-bench v2 retain-base: 8k 8/8, 16k 7/8 (bench-v2-retainbase-0.5B-cpu.json)."
+}

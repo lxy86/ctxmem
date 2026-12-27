@@ -1,0 +1,62 @@
+{
+ "date": "2026-12-26",
+ "attempts": [
+  {
+   "gpu": "L4",
+   "result": "HTTP 503 allocation",
+   "log": "colab-l4-7b.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, bench failed: bitsandbytes missing",
+   "log": "colab-t4-7b.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, session lost during model download",
+   "log": "colab-t4-7b-retry.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, session lost (prequantized 7B)",
+   "log": "colab-t4-7b-prequant.log"
+  },
+  {
+   "gpu": "L4",
+   "result": "HTTP 503 allocation",
+   "log": "colab-l4-7b-retry.log"
+  },
+  {
+   "gpu": "G4",
+   "result": "HTTP 503 allocation",
+   "log": "colab-g4-7b.log"
+  },
+  {
+   "gpu": "A100",
+   "result": "HTTP 503 allocation",
+   "log": "colab-a100-7b.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, session lost (3B fp16)",
+   "log": "colab-t4-3b.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, session lost (3B, no pip)",
+   "log": "colab-t4-3b-retry.log"
+  },
+  {
+   "gpu": "T4",
+   "result": "allocated, session lost ~90s despite heartbeat",
+   "log": "colab-t4-7b-hb.log"
+  },
+  {
+   "gpu": "L4",
+   "result": "HTTP 503 allocation (final retry)",
+   "log": "colab-l4-7b-final.log"
+  }
+ ],
+ "orphan_sessions": "none (colab sessions: no active sessions after each loss)",
+ "gpu_benchmark_obtained": false
+}

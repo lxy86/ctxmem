@@ -1,0 +1,103 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "bfloat16",
+ "load_4bit": false,
+ "device": "cpu",
+ "hardware": "x86_64",
+ "torch_threads": 4,
+ "config": {
+  "retained_budget": 2048,
+  "lora_rank": 8,
+  "span_radius": 16,
+  "retain_base_model": true,
+  "ttt_lr": 0.001,
+  "salience_quantile": 0.95,
+  "retention": "v2-nms-neardup-density-rareboost-separator"
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": null,
+   "context_tokens": 32768,
+   "state_bytes": 550041,
+   "state_mib": 0.5246,
+   "retained_tokens": 2038,
+   "ingest_s": 1116.79,
+   "ingest_tok_s": 29,
+   "query_s_mean": 14.322,
+   "full_kv_prefill_s": 1459.81,
+   "recall": {
+    "ctxmem": "8/8",
+    "retained_only": "8/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487.\n        return",
+    "Bexley": "216739.\n        return",
+    "Corvin": "126225.\n        return",
+    "Dunmore": "877572.\n        return",
+    "Ellery": "388389.\n        return",
+    "Falkner": "356787.\n\"\"\"",
+    "Grimsby": "334053.\n        return",
+    "Halloway": "246316.\n\"\"\""
+   },
+   "perplexity": {
+    "ctxmem": 25.287,
+    "retained_only": 25.397,
+    "lora_only": 6.603,
+    "zero_context": 6.525
+   },
+   "overflow": {
+    "overflowed": true,
+    "salient_total": 23568,
+    "salient_evicted": 21596,
+    "evict_ratio": 0.916
+   },
+   "incremental_update_s": 12.19,
+   "incremental_recall": false,
+   "full_reingest_s": 1116.79
+  }
+ ],
+ "corpus": {
+  "file": "/tmp/ctxmem_corpus.txt",
+  "note": "CPython 3.12.3 stdlib source concatenation (glob/csv/calendar/fractions/pathlib/...; bench/make_real_corpus.py), PSF License 2.0",
+  "bytes": 419167,
+  "tokens": 98405,
+  "sha256": "949a20c6ad4082952b457f5c69fd7c357e69910f5da31e85d318dc47be9ca91c"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "bfloat16",
+ "device": "cpu",
+ "hardware": "x86_64",
+ "torch_threads": 4,
+ "config": {
+  "retained_budget": 2048,
+  "lora_rank": 8
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": null,
+   "context_tokens": 16384,
+   "state_bytes": 550041,
+   "state_mib": 0.5246,
+   "retained_tokens": 2014,
+   "ingest_s": 341.15,
+   "ingest_tok_s": 48,
+   "query_s_mean": 13.87,
+   "recall": {
+    "ctxmem": "4/8",
+    "retained_only": "4/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "877572.Human",
+    "Bexley": "356787.Human",
+    "Corvin": "246316.Human",
+    "Dunmore": "877572.Human",
+    "Ellery": "388389.Human",
+    "Falkner": "356787.Human",
+    "Grimsby": "877572.Human",
+    "Halloway": "246316.Human"
+   },
+   "perplexity": {
+    "ctxmem": 11.071,
+    "zero_context": 6.525
+   },
+   "overflow": {
+    "overflowed": true,
+    "salient_total": 8058,
+    "salient_evicted": 6044,
+    "evict_ratio": 0.75
+   },
+   "incremental_update_s": 10.47,
+   "incremental_recall": true,
+   "full_reingest_s": 341.15
+  }
+ ]
+}

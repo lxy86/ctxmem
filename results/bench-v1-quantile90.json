@@ -1,0 +1,87 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "bfloat16",
+ "device": "cpu",
+ "hardware": "x86_64",
+ "torch_threads": 4,
+ "config": {
+  "retained_budget": 1024,
+  "lora_rank": 8
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": null,
+   "context_tokens": 4096,
+   "state_bytes": 545941,
+   "state_mib": 0.5206,
+   "retained_tokens": 1024,
+   "ingest_s": 79.91,
+   "ingest_tok_s": 51,
+   "query_s_mean": 5.851,
+   "recall": {
+    "ctxmem": "7/8",
+    "retained_only": "7/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. Maintenance.",
+    "Bexley": "216739. The reconstructed",
+    "Corvin": "16225. Histor Maintenance The",
+    "Dunmore": "877572. Histor Maintenance",
+    "Ellery": "388389. Maintenance Histor",
+    "Falkner": "356787. Engineers calibrated",
+    "Grimsby": "334053. The annual",
+    "Halloway": "246316."
+   },
+   "perplexity": {
+    "ctxmem": 12.467,
+    "zero_context": 6.525
+   },
+   "overflow": {
+    "overflowed": true,
+    "salient_total": 2165,
+    "salient_evicted": 1141,
+    "evict_ratio": 0.527
+   },
+   "incremental_update_s": 11.25,
+   "incremental_recall": true,
+   "full_reingest_s": 79.91
+  }
+ ]
+}

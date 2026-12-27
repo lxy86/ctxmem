@@ -1,0 +1,228 @@
+{
+ "model": "unsloth/Qwen2.5-7B-Instruct-bnb-4bit",
+ "dtype": "float16",
+ "load_4bit": true,
+ "device": "cuda",
+ "hardware": "x86_64",
+ "torch_threads": 1,
+ "config": {
+  "retained_budget": 2048,
+  "lora_rank": 8,
+  "span_radius": 16,
+  "retain_base_model": true,
+  "ttt_lr": 0.001,
+  "salience_quantile": 0.95,
+  "retention": "v2-nms-neardup-density-rareboost-separator"
+ },
+ "needles": [
+  [
+   "Alder",
+   "770487"
+  ],
+  [
+   "Bexley",
+   "216739"
+  ],
+  [
+   "Corvin",
+   "126225"
+  ],
+  [
+   "Dunmore",
+   "877572"
+  ],
+  [
+   "Ellery",
+   "388389"
+  ],
+  [
+   "Falkner",
+   "356787"
+  ],
+  [
+   "Grimsby",
+   "334053"
+  ],
+  [
+   "Halloway",
+   "246316"
+  ]
+ ],
+ "runs": [
+  {
+   "cuda_peak_gib": 10.13,
+   "context_tokens": 4096,
+   "state_bytes": 2532697,
+   "state_mib": 2.4154,
+   "retained_tokens": 1010,
+   "ingest_s": 88.23,
+   "ingest_tok_s": 46,
+   "query_s_mean": 6.252,
+   "full_kv_prefill_s": 25.91,
+   "recall": {
+    "ctxmem": "8/8",
+    "retained_only": "8/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. This information",
+    "Bexley": "216739. This information",
+    "Corvin": "126225. This information",
+    "Dunmore": "877572. Question:",
+    "Ellery": "388389. This information",
+    "Falkner": "356787. This information",
+    "Grimsby": "334053. This information",
+    "Halloway": "246316. This information"
+   },
+   "perplexity": {
+    "ctxmem": 7.573,
+    "retained_only": 7.612,
+    "lora_only": 5.616,
+    "zero_context": 5.583
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 981,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 11.21,
+   "incremental_recall": true,
+   "full_reingest_s": 88.23
+  },
+  {
+   "cuda_peak_gib": 10.73,
+   "context_tokens": 8192,
+   "state_bytes": 2532697,
+   "state_mib": 2.4154,
+   "retained_tokens": 1007,
+   "ingest_s": 179.44,
+   "ingest_tok_s": 46,
+   "query_s_mean": 6.291,
+   "full_kv_prefill_s": 60.4,
+   "recall": {
+    "ctxmem": "7/8",
+    "retained_only": "7/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. (Refer",
+    "Bexley": "216739. This information",
+    "Corvin": "126225. (Reference",
+    "Dunmore": "877572. \n\nThis",
+    "Ellery": "not provided in the given information. To answer this",
+    "Falkner": "356787. This information",
+    "Grimsby": "334053. This information",
+    "Halloway": "246316. Question:"
+   },
+   "perplexity": {
+    "ctxmem": 7.916,
+    "retained_only": 7.967,
+    "lora_only": 5.571,
+    "zero_context": 5.583
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 978,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 11.21,
+   "incremental_recall": true,
+   "full_reingest_s": 179.44
+  },
+  {
+   "cuda_peak_gib": 11.37,
+   "context_tokens": 16384,
+   "state_bytes": 2532697,
+   "state_mib": 2.4154,
+   "retained_tokens": 1196,
+   "ingest_s": 358.63,
+   "ingest_tok_s": 46,
+   "query_s_mean": 7.254,
+   "full_kv_prefill_s": 145.49,
+   "recall": {
+    "ctxmem": "8/8",
+    "retained_only": "8/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. Question:",
+    "Bexley": "216739. (Refer",
+    "Corvin": "126225. (Refer",
+    "Dunmore": "877572. (Refer",
+    "Ellery": "388389. Question:",
+    "Falkner": "356787. Question:",
+    "Grimsby": "334053. (Reference",
+    "Halloway": "246316. (Reference"
+   },
+   "perplexity": {
+    "ctxmem": 8.135,
+    "retained_only": 8.126,
+    "lora_only": 5.59,
+    "zero_context": 5.583
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 1161,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 11.22,
+   "incremental_recall": true,
+   "full_reingest_s": 358.63
+  },
+  {
+   "cuda_peak_gib": 11.66,
+   "context_tokens": 32768,
+   "state_bytes": 2532697,
+   "state_mib": 2.4154,
+   "retained_tokens": 1176,
+   "ingest_s": 670.47,
+   "ingest_tok_s": 49,
+   "query_s_mean": 6.736,
+   "full_kv_prefill_s": 396.03,
+   "recall": {
+    "ctxmem": "7/8",
+    "retained_only": "7/8",
+    "lora_only": "0/8",
+    "full_kv": "8/8",
+    "no_context": "0/8"
+   },
+   "answers": {
+    "Alder": "770487. This information",
+    "Bexley": "216739. (Refer",
+    "Corvin": "126225. (Reference",
+    "Dunmore": "not provided in the given information. To answer this",
+    "Ellery": "388389. (Reference",
+    "Falkner": "356787. This information",
+    "Grimsby": "334053. Step-by",
+    "Halloway": "246316.Human"
+   },
+   "perplexity": {
+    "ctxmem": 7.287,
+    "retained_only": 7.229,
+    "lora_only": 5.575,
+    "zero_context": 5.583
+   },
+   "overflow": {
+    "overflowed": false,
+    "salient_total": 1142,
+    "salient_evicted": 0,
+    "evict_ratio": 0.0
+   },
+   "incremental_update_s": 10.62,
+   "incremental_recall": true,
+   "full_reingest_s": 670.47
+  }
+ ],
+ "gpu": "Tesla T4",
+ "gpu_total_gib": 14.56,
+ "note": "4096/16384/8192 in one T4 session (colab-t4-7b-night2.log); 32768 in a later T4 session after fixing full-KV deepcopy/SDPA OOM (colab-t4-7b-night4-32k.log). Same model/config/needles."
+}
