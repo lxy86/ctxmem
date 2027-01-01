@@ -12,7 +12,19 @@ Compresses a long context into a fixed-size state:
 State size is independent of context length by construction.
 MIT licensed. Independent implementation.
 """
-from .core import CtxMem, CtxMemConfig, OverflowSignal
+from ._version import __version__
 
-__all__ = ["CtxMem", "CtxMemConfig", "OverflowSignal"]
-__version__ = "0.1.0"
+__all__ = ["CtxMem", "CtxMemConfig", "OverflowSignal", "inspect_state",
+           "__version__"]
+
+_LAZY = {"CtxMem", "CtxMemConfig", "OverflowSignal", "inspect_state"}
+
+
+def __getattr__(name):
+    # Lazy (PEP 562): importing ctxmem.cli for `--version`/`inspect`
+    # must not drag in torch via .core.
+    if name in _LAZY:
+        from . import core
+
+        return getattr(core, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

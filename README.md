@@ -31,6 +31,42 @@ on a consumer GPU, with a CPU fallback path.
 This is lossy compression. It is not a lossless KV-cache replacement,
 and the benchmark below measures exactly where it breaks.
 
+## Install
+
+```bash
+pip install "git+https://github.com/lxy86/ctxmem.git"   # not on PyPI yet
+ctxmem demo            # one-click CPU demo (Qwen2.5-0.5B, needle in filler)
+ctxmem demo --tiny     # no-download smoke test (random weights)
+python -m ctxmem --version
+```
+
+## Quickstart
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from ctxmem import CtxMem, CtxMemConfig
+
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen2.5-0.5B-Instruct", dtype=torch.bfloat16)
+
+with CtxMem(model, tok, CtxMemConfig(retained_budget=2048)) as cm:
+    cm.ingest_text(long_document)          # chunked test-time training
+    print(cm.state_info())                 # fixed size, retained, overflow
+    if cm.overflow.overflowed:
+        ...                                # fall back to full-context RAG
+    print(cm.generate("Question: ... Answer:"))
+    cm.save("memory.ctxmem")               # atomic write, fixed-size file
+
+cm2 = CtxMem.from_state(model, tok, "memory.ctxmem")   # restore later
+```
+
+`ctxmem inspect memory.ctxmem` parses a saved state's header (LoRA
+layout, retained vs budget, overflow counters) without loading a model.
+`cm.reset()` forgets everything and reuses the instance. Full runnable
+version: `examples/quickstart.py`. Changes per release: `CHANGELOG.md`.
+
 ## Hardware
 
 | Tier | What runs | Notes |
@@ -121,6 +157,10 @@ python -m pytest tests/ -q
 - The retained-prefix hurts perplexity on unrelated text (12.3-14.6 vs
   6.525 zero-context); LoRA-only PPL is 6.49-6.53. Use retained prefix
   for fact lookup, disable it (`use_retained=False`) for general text.
+- Saved states store the LoRA INT8-quantized; a reloaded state is close
+  to, not bit-identical with, the pre-save weights. A state file is
+  tied to the base model's LoRA layout (rank/targets/layers) —
+  `load` rejects a mismatched layout with `ValueError`.
 
 ## License
 

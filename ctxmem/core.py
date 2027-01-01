@@ -4,9 +4,14 @@ import copy
 import gc
 import io
 import math
+import os
 import struct
+import tempfile
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
+
+from .statefile import inspect_state  # noqa: F401  (re-exported)
 
 import torch
 import torch.nn as nn
@@ -81,6 +86,7 @@ def _quantize_int8(t: torch.Tensor):
     scale = float(t.abs().max()) / 127.0 if t.numel() and float(t.abs().max()) > 0 else 1.0
     q = torch.clamp(torch.round(t / scale), -127, 127).to(torch.int8)
     return q, scale
+
 
 
 class CtxMem:
@@ -319,18 +325,40 @@ class CtxMem:
                 buf.write(q.numpy().tobytes())
         # fixed-size slot: retained tokens padded to the full budget so the
         # serialized state size is constant regardless of fill level
-        padded = self.retained_ids + [0] * (self.cfg.retained_budget - len(self.retained_ids))
-        buf.write(struct.pack("<II", len(self.retained_ids), self.cfg.retained_budget))
+        retained = self.retained_ids[: self.cfg.retained_budget]
+        padded = retained + [0] * (self.cfg.retained_budget - len(retained))
+        buf.write(struct.pack("<II", len(retained), self.cfg.retained_budget))
         buf.write(struct.pack(f"<{len(padded)}i", *padded))
         buf.write(struct.pack("<II", self.overflow.salient_total, self.overflow.salient_evicted))
         return buf.getvalue()
 
     def load_state(self, data: bytes):
-        buf = io.BytesIO(data)
-        assert buf.read(5) == b"CTXM1"
-        n = struct.unpack("<I", buf.read(4))[0]
+        """Restore a state produced by :meth:`serialize`.
+
+        Note the LoRA weights come back INT8-dequantized, i.e. close to
+        but not bit-identical with the pre-save weights. Raises
+        ValueError on bad magic, truncation, or a LoRA layout that does
+        not match this model/config (instead of a bare assert, which
+        ``python -O`` would strip).
+        """
+        # validate structure first so a corrupt file cannot half-load
+        info = inspect_state(data)
         names = sorted(self.loras)
-        assert n == len(names), "LoRA layout mismatch"
+        if info["lora_matrices"] != len(names):
+            raise ValueError(
+                f"LoRA layout mismatch: state has {info['lora_matrices']} "
+                f"matrices, this model/config has {len(names)}")
+        expected = []
+        for name in names:
+            l = self.loras[name]
+            expected += [list(l.lora_A.shape), list(l.lora_B.shape)]
+        if info["lora_shapes"] != expected:
+            raise ValueError(
+                f"LoRA shape mismatch: state {info['lora_shapes']} "
+                f"vs this model/config {expected}")
+        buf = io.BytesIO(data)
+        buf.read(5)
+        struct.unpack("<I", buf.read(4))
         for name in names:
             l = self.loras[name]
             for attr in ("lora_A", "lora_B"):
@@ -346,6 +374,93 @@ class CtxMem:
         self.overflow = OverflowSignal(
             overflowed=(se / max(1, st)) > self.cfg.overflow_evict_ratio,
             salient_total=st, salient_evicted=se)
+        self._prefix_cache.clear()  # retained prefix changed; drop stale KV
+
+    # ---------- file persistence / lifecycle (v0.2.0) ----------
+    def save(self, path: str | Path) -> int:
+        """Write the fixed-size state to ``path`` atomically.
+
+        Returns the number of bytes written (== :meth:`state_bytes`).
+        The write goes to a temp file in the same directory and is
+        renamed over the target, so a crash mid-save cannot leave a
+        truncated state behind.
+        """
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = self.serialize()
+        fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+        return len(data)
+
+    def load(self, path: str | Path) -> "CtxMem":
+        """Load a state file written by :meth:`save`. Returns self."""
+        self.load_state(Path(path).read_bytes())
+        return self
+
+    @classmethod
+    def from_state(cls, model, tokenizer, path: str | Path,
+                   config: CtxMemConfig | None = None) -> "CtxMem":
+        """Build a CtxMem around ``model`` and restore a saved state."""
+        return cls(model, tokenizer, config).load(path)
+
+    def state_info(self) -> dict:
+        """Human/log-friendly snapshot of the current memory state."""
+        n = self.state_bytes()
+        return {
+            "state_bytes": n,
+            "state_mib": round(n / 1048576, 3),
+            "retained_tokens": len(self.retained_ids),
+            "retained_budget": self.cfg.retained_budget,
+            "tokens_ingested": self.tokens_ingested,
+            "lora_matrices": len(self.loras),
+            "overflowed": self.overflow.overflowed,
+            "evict_ratio": round(self.overflow.evict_ratio, 4),
+            "salient_total": self.overflow.salient_total,
+            "salient_evicted": self.overflow.salient_evicted,
+        }
+
+    def reset(self) -> None:
+        """Forget everything: zero the LoRA delta, drop retained tokens
+        and overflow counters, clear the cached prefix KV. The base
+        model and config are untouched, so the instance can ingest a
+        fresh context immediately."""
+        with torch.no_grad():
+            for l in self.loras.values():
+                l.lora_A.normal_(std=0.01)
+                l.lora_B.zero_()
+        self.set_lora_enabled(True)
+        self.retained_ids = []
+        self._spans = []
+        self._span_hashes = set()
+        self.overflow = OverflowSignal()
+        self.tokens_ingested = 0
+        self.stats = {"ingest_s": 0.0, "chunks": 0}
+        self._prefix_cache.clear()
+
+    def close(self) -> None:
+        """Free the cached retained-prefix KV. Idempotent.
+
+        Does not detach the LoRA modules from the model or erase the
+        memory; call :meth:`reset` for that.
+        """
+        self._prefix_cache.clear()
+        gc.collect()
+
+    def __enter__(self) -> "CtxMem":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        self.close()
+        return False
 
     # ---------- query ----------
     @torch.no_grad()

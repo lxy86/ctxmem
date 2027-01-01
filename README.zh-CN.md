@@ -24,6 +24,42 @@
 
 这是有损压缩，不是无损 KV-cache 替代品；下面的基准专门测它在哪崩。
 
+## 安装
+
+```bash
+pip install "git+https://github.com/lxy86/ctxmem.git"   # 尚未上 PyPI
+ctxmem demo            # 一键 CPU demo（Qwen2.5-0.5B，needle 埋填充文本）
+ctxmem demo --tiny     # 免下载冒烟测试（随机权重）
+python -m ctxmem --version
+```
+
+## 快速开始
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from ctxmem import CtxMem, CtxMemConfig
+
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen2.5-0.5B-Instruct", dtype=torch.bfloat16)
+
+with CtxMem(model, tok, CtxMemConfig(retained_budget=2048)) as cm:
+    cm.ingest_text(long_document)          # 分块测试时训练摄入
+    print(cm.state_info())                 # 恒定大小、保留量、溢出信号
+    if cm.overflow.overflowed:
+        ...                                # 回退到完整上下文检索
+    print(cm.generate("Question: ... Answer:"))
+    cm.save("memory.ctxmem")               # 原子写入，文件大小恒定
+
+cm2 = CtxMem.from_state(model, tok, "memory.ctxmem")   # 之后恢复
+```
+
+`ctxmem inspect memory.ctxmem` 不加载模型即可解析状态文件头（LoRA
+布局、保留量/预算、溢出计数）。`cm.reset()` 清空记忆并复用实例。
+可直接运行的完整版见 `examples/quickstart.py`，版本变更见
+`CHANGELOG.md`。
+
 ## 硬件
 
 | 档位 | 能跑什么 | 说明 |
@@ -105,6 +141,9 @@ python -m pytest tests/ -q
   保留前缀（T4 上 6.3-7.3 s）。
 - 保留前缀伤害无关文本 PPL（12.3-14.6 vs 零上下文 6.525）；仅 LoRA 的
   PPL 6.49-6.53。查事实用保留前缀，通用续写关掉它（`use_retained=False`）。
+- 状态文件里 LoRA 是 INT8 量化存储，重新加载的权重与保存前接近但
+  不是逐比特相同。状态文件绑定基座模型的 LoRA 布局（rank/目标层/
+  层数），布局不匹配时 `load` 以 `ValueError` 拒绝。
 
 ## 许可证
 
